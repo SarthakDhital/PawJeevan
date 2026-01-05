@@ -1,0 +1,4 @@
+myvenv/
+data/
+__pycache__/
+*.h5
