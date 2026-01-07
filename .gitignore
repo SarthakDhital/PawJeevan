@@ -1,4 +1,12 @@
+# Virtual Environment
 myvenv/
+
+# Large Datasets
 data/
+
+# Python internal files
 __pycache__/
+
+# AI Model Brains (Too heavy for GitHub)
 *.h5
+*.keras

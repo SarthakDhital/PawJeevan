@@ -3,13 +3,14 @@ from tensorflow.keras import layers, models
 from tensorflow.keras.applications import ResNet50
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
-# 1. SET UP THE DATA GENERATOR (The Conveyor Belt)
-# This resizes images to 224x224 and handles the ResNet math
+# --- STEP 1: PREPARE THE DATA ---
+# We tell the AI how to read our dog photos
 datagen = ImageDataGenerator(
     preprocessing_function=tf.keras.applications.resnet50.preprocess_input,
-    validation_split=0.2  # Sets aside 20% of images for a "Final Exam"
+    validation_split=0.2 
 )
 
+# Load Training Photos (80%)
 train_generator = datagen.flow_from_directory(
     './data/train',
     target_size=(224, 224),
@@ -18,6 +19,7 @@ train_generator = datagen.flow_from_directory(
     subset='training'
 )
 
+# Load Test Photos (20%)
 val_generator = datagen.flow_from_directory(
     './data/train',
     target_size=(224, 224),
@@ -26,21 +28,28 @@ val_generator = datagen.flow_from_directory(
     subset='validation'
 )
 
-# 2. BUILD THE MODEL (Transfer Learning)
+# --- STEP 2: BUILD THE SPECIALIST BRAIN ---
+# Load the expert brain but "Freeze" it
 base_model = ResNet50(weights='imagenet', include_top=False, input_shape=(224, 224, 3))
-base_model.trainable = False  # Freeze the "old" brain so it doesn't forget
+base_model.trainable = False 
 
+# Add our custom "Dog Breed" layers on top
 model = models.Sequential([
     base_model,
     layers.GlobalAveragePooling2D(),
     layers.Dense(1024, activation='relu'),
-    layers.Dense(train_generator.num_classes, activation='softmax') # Final layer fits your breed count
+    layers.Dense(train_generator.num_classes, activation='softmax') 
 ])
 
-# 3. COMPILE & START
+# --- STEP 3: START THE TRAINING ---
 model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
 
-print("✅ Model is built! Ready to train on", train_generator.num_classes, "breeds.")
+print(f"✅ Ready! Training on {train_generator.num_classes} breeds...")
 
-# To start training, uncomment the line below:
-# model.fit(train_generator, validation_data=val_generator, epochs=5)
+# This is the actual "Learning" part
+model.fit(train_generator, validation_data=val_generator, epochs=5)
+
+# --- STEP 4: SAVE THE BRAIN (CRITICAL!) ---
+# This saves the AI's knowledge into a file so we can use it in our app
+model.save('pawjeevan_model.keras')
+print("✅ AI Training Complete! Model saved as 'pawjeevan_model.keras'")
